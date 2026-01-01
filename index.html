@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif PJOK - Modul 1-9</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #c0392b;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; }
+        p.subtitle { margin-top: 10px; opacity: 0.8; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin: 10px 0;
+        }
+
+        .option-label {
+            display: block;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #e3f2fd;
+            border-color: var(--accent-color);
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        input[type="radio"]:checked + .option-label {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .explanation {
+            display: none; /* Hidden by default */
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #d4edda;
+            border-left: 5px solid var(--success-color);
+            border-radius: 4px;
+            color: #155724;
+        }
+
+        .essay-answer {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-left: 5px solid var(--accent-color);
+            border-radius: 4px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background-color: #219150; }
+
+        .score-board {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+
+        /* Review Styles */
+        .correct-answer-label { background-color: var(--success-color) !important; color: white; }
+        .wrong-answer-label { background-color: var(--error-color) !important; color: white; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Latihan Soal PJOK</h1>
+        <p class="subtitle">Berdasarkan Modul 1 - 9 (PDGK4208)</p>
+    </div>
+</header>
+
+<div class="container">
+    
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('pilgan')">Pilihan Ganda (45 Soal)</button>
+        <button class="tab-btn" onclick="switchTab('essay')">Essay (5 Soal)</button>
+    </div>
+
+    <div id="pilgan" class="section-content active">
+        <div id="score-area" class="score-board">
+            <h2>Nilai Kamu</h2>
+            <div class="score-number" id="final-score">0</div>
+            <p>Lihat pembahasan di bawah ini.</p>
+            <button class="btn" style="background-color: var(--accent-color); width: auto; margin: 0 auto;" onclick="location.reload()">Ulangi Kuis</button>
+        </div>
+
+        <form id="quiz-form">
+            <div id="quiz-container">
+                </div>
+            <button type="button" class="btn" onclick="submitQuiz()">Kirim Jawaban</button>
+        </form>
+    </div>
+
+    <div id="essay" class="section-content">
+        <div id="essay-container">
+            </div>
+    </div>
+
+</div>
+
+<script>
+    // DATA SOAL (Berdasarkan Modul yang diupload)
+    const mcqData = [
+        // MODUL 1
+        {
+            q: "Menurut Undang-Undang Sistem Keolahragaan Nasional No. 3 Tahun 2005, pendidikan jasmani dan olahraga yang dilaksanakan sebagai bagian proses pendidikan yang teratur dan berkelanjutan disebut...",
+            options: ["Olahraga Rekreasi", "Olahraga Prestasi", "Olahraga Pendidikan", "Olahraga Masyarakat"],
+            correct: 2,
+            explanation: "Sesuai Modul 1 KB 1, Olahraga pendidikan adalah pendidikan jasmani dan olahraga yang dilaksanakan sebagai bagian proses pendidikan yang teratur dan berkelanjutan."
+        },
+        {
+            q: "Ungkapan 'Men sana in corpore sano' memiliki arti...",
+            options: ["Dalam tubuh yang kuat terdapat jiwa yang kuat", "Dalam tubuh yang sehat diharapkan terdapat jiwa yang sehat", "Jiwa dan raga adalah satu kesatuan", "Pikiran yang sehat membentuk tubuh yang kuat"],
+            correct: 1,
+            explanation: "Dalam Modul 1 dijelaskan bahwa pepatah Romawi Kuno ini berarti: Di dalam tubuh yang baik/sehat 'diharapkan' pula terdapat jiwa yang sehat."
+        },
+        {
+            q: "Manakah yang BUKAN merupakan domain/ranah kemampuan dalam pendidikan jasmani menurut Bloom?",
+            options: ["Kognitif", "Afektif", "Psikomotor", "Spiritual"],
+            correct: 3,
+            explanation: "Tiga ranah utama dalam pendidikan jasmani yang diadopsi dari taksonomi Bloom adalah Kognitif, Afektif, dan Psikomotor."
+        },
+        {
+            q: "Tujuan pendidikan jasmani yang berkaitan dengan 'Perkembangan Sosial Emosional' mencakup hal-hal berikut, KECUALI...",
+            options: ["Rasa percaya diri", "Kerja sama", "Kekuatan otot maksimal", "Menghargai orang lain"],
+            correct: 2,
+            explanation: "Kekuatan otot maksimal termasuk dalam perkembangan fisik/organik atau kebugaran jasmani, bukan sosial emosional."
+        },
+        {
+            q: "Puncak pertumbuhan fisik pada anak secara umum terjadi pada usia...",
+            options: ["0-2 tahun", "Balita dan usia 10-14 tahun", "6-8 tahun", "17-20 tahun"],
+            correct: 1,
+            explanation: "Modul 1 KB 3 menyebutkan puncak pertumbuhan fisik terjadi pada masa balita dan usia 10-14 tahun."
+        },
+        
+        // MODUL 2
+        {
+            q: "Belajar gerak adalah perubahan perilaku gerak yang relatif permanen sebagai hasil dari...",
+            options: ["Pertumbuhan", "Kematangan", "Latihan atau pengalaman", "Faktor genetik"],
+            correct: 2,
+            explanation: "Menurut Schmidt (Modul 2), belajar gerak bertalian dengan latihan atau pengalaman, bukan sekadar pertumbuhan atau kematangan."
+        },
+        {
+            q: "Tahapan belajar gerak di mana anak didik sedang mendapatkan informasi tentang bentuk keterampilan gerak disebut tahap...",
+            options: ["Associative stage", "Cognitive stage", "Autonomous stage", "Manipulative stage"],
+            correct: 1,
+            explanation: "Cognitive stage adalah tahap awal (perencanaan) di mana anak mencoba memahami informasi tentang gerakan."
+        },
+        {
+            q: "Gerakan berpindah tempat dari satu titik ke titik lain disebut gerak...",
+            options: ["Lokomotor", "Nonlokomotor", "Manipulatif", "Stabilitas"],
+            correct: 0,
+            explanation: "Lokomotor adalah gerakan berpindah tempat (contoh: jalan, lari)."
+        },
+        {
+            q: "Contoh gerakan manipulatif adalah...",
+            options: ["Berlari", "Melompat", "Menendang bola", "Berdiri satu kaki"],
+            correct: 2,
+            explanation: "Manipulatif melibatkan pengendalian objek dengan tangan atau kaki (menendang, melempar, memukul)."
+        },
+        {
+            q: "Posisi 'Meniru pesawat terbang' merupakan contoh dari pola gerak dasar...",
+            options: ["Lokomotor", "Manipulatif", "Nonlokomotor (Stabilitas)", "Kombinasi"],
+            correct: 2,
+            explanation: "Ini adalah gerak keseimbangan/stabilitas tanpa berpindah tempat (nonlokomotor)."
+        },
+
+        // MODUL 3 (Atletik)
+        {
+            q: "Istilah atletik berasal dari bahasa Yunani 'Athlon' yang berarti...",
+            options: ["Lari", "Lompat", "Bertanding atau berlomba", "Olah tubuh"],
+            correct: 2,
+            explanation: "Athlon bermakna bertanding atau berlomba."
+        },
+        {
+            q: "Start yang digunakan untuk lari jarak pendek adalah...",
+            options: ["Start berdiri", "Start melayang", "Start jongkok", "Start duduk"],
+            correct: 2,
+            explanation: "Lari jarak pendek (sprint) menggunakan start jongkok untuk memaksimalkan tolakan awal."
+        },
+        {
+            q: "Perbedaan utama antara jalan dan lari terletak pada...",
+            options: ["Kecepatan", "Panjang langkah", "Fase melayang", "Ayunan tangan"],
+            correct: 2,
+            explanation: "Pada lari terdapat fase melayang (kedua kaki tidak menyentuh tanah), sedangkan pada jalan satu kaki selalu menyentuh tanah."
+        },
+        {
+            q: "Dalam lompat jauh, gerakan setelah menolak dari papan tumpuan disebut fase...",
+            options: ["Awalan", "Mendarat", "Melayang di udara", "Follow through"],
+            correct: 2,
+            explanation: "Setelah menolak (take off), atlet masuk ke fase melayang di udara sebelum mendarat."
+        },
+        {
+            q: "Gaya O'Brien adalah salah satu gaya dalam nomor...",
+            options: ["Lompat Tinggi", "Tolak Peluru", "Lempar Cakram", "Lempar Lembing"],
+            correct: 1,
+            explanation: "Gaya O'Brien adalah gaya membelakangi sektor tolakan pada tolak peluru."
+        },
+
+        // MODUL 4 (Senam)
+        {
+            q: "Senam lantai sering juga disebut dengan istilah...",
+            options: ["Floor exercise", "Rhythmic gymnastics", "Aerobics", "Acrobatics"],
+            correct: 0,
+            explanation: "Istilah internasional untuk senam lantai adalah Floor Exercise."
+        },
+        {
+            q: "Sikap badan terlentang, kemudian mengangkat pinggang dan perut ke atas dengan tumpuan tangan dan kaki disebut...",
+            options: ["Handstand", "Headstand", "Kayang", "Sikap lilin"],
+            correct: 2,
+            explanation: "Kayang adalah posisi membusur dengan tumpuan tangan dan kaki."
+        },
+        {
+            q: "Gerakan berguling ke depan sering disebut...",
+            options: ["Back roll", "Forward roll", "Cartwheel", "Handspring"],
+            correct: 1,
+            explanation: "Forward roll adalah istilah untuk guling depan."
+        },
+        {
+            q: "Salah satu unsur kebugaran yang sangat dominan dibutuhkan dalam senam lantai adalah...",
+            options: ["Kecepatan", "Kelentukan", "Daya tahan jantung", "Kekuatan lari"],
+            correct: 1,
+            explanation: "Kelentukan (flexibility) sangat krusial dalam senam untuk keindahan dan jangkauan gerak."
+        },
+        {
+            q: "Gerakan berdiri dengan bertumpu pada kedua tangan disebut...",
+            options: ["Headstand", "Handstand", "Kopstand", "Handspring"],
+            correct: 1,
+            explanation: "Handstand adalah berdiri dengan tangan."
+        },
+
+        // MODUL 5 (Permainan)
+        {
+            q: "Dalam permainan kasti, alat yang digunakan untuk memukul bola terbuat dari...",
+            options: ["Besi", "Kayu", "Plastik", "Aluminium"],
+            correct: 1,
+            explanation: "Pemukul kasti secara tradisional terbuat dari kayu."
+        },
+        {
+            q: "Berapa jumlah pemain dalam satu regu permainan bola voli?",
+            options: ["5 orang", "6 orang", "11 orang", "12 orang"],
+            correct: 1,
+            explanation: "Standar permainan bola voli adalah 6 pemain per tim di lapangan."
+        },
+        {
+            q: "Teknik dasar dalam sepak bola untuk menghentikan bola disebut...",
+            options: ["Dribbling", "Shooting", "Passing", "Stopping/Controlling"],
+            correct: 3,
+            explanation: "Stopping atau controlling adalah teknik menghentikan bola."
+        },
+        {
+            q: "Pukulan permulaan untuk memulai permainan bola voli disebut...",
+            options: ["Smash", "Block", "Service", "Passing"],
+            correct: 2,
+            explanation: "Service adalah pukulan awal untuk memulai reli dalam voli."
+        },
+        {
+            q: "Dalam sepak bola, jika bola keluar melewati garis samping lapangan, maka dilakukan...",
+            options: ["Tendangan sudut", "Tendangan gawang", "Lemparan ke dalam", "Tendangan bebas"],
+            correct: 2,
+            explanation: "Throw-in atau lemparan ke dalam dilakukan jika bola keluar garis samping."
+        },
+
+        // MODUL 6 (Tenis Meja & Bulu Tangkis)
+        {
+            q: "Induk organisasi tenis meja di Indonesia adalah...",
+            options: ["PBSI", "PTMSI", "PSSI", "PERBASI"],
+            correct: 1,
+            explanation: "PTMSI: Persatuan Tenis Meja Seluruh Indonesia."
+        },
+        {
+            q: "Pegangan bet tenis meja seperti orang berjabat tangan disebut...",
+            options: ["Penholder grip", "Shakehand grip", "American grip", "Continental grip"],
+            correct: 1,
+            explanation: "Shakehand grip adalah pegangan seperti berjabat tangan."
+        },
+        {
+            q: "Pukulan dalam bulu tangkis yang dilakukan dengan keras dan menukik tajam ke bawah disebut...",
+            options: ["Lob", "Dropshot", "Smash", "Drive"],
+            correct: 2,
+            explanation: "Smash adalah pukulan serangan yang keras dan menukik."
+        },
+        {
+            q: "Permainan bulu tangkis diawali dengan...",
+            options: ["Smash", "Service", "Lob", "Rally"],
+            correct: 1,
+            explanation: "Setiap poin dalam bulu tangkis diawali dengan servis."
+        },
+        {
+            q: "Alat pemukul dalam permainan bulu tangkis disebut...",
+            options: ["Bet", "Stick", "Raket", "Bat"],
+            correct: 2,
+            explanation: "Raket adalah alat pemukul dalam bulu tangkis."
+        },
+
+        // MODUL 7 (Renang & Beladiri)
+        {
+            q: "Gaya renang yang posisi badannya menghadap ke permukaan air disebut gaya...",
+            options: ["Gaya Bebas", "Gaya Dada", "Gaya Punggung", "Gaya Kupu-kupu"],
+            correct: 2,
+            explanation: "Gaya punggung adalah satu-satunya gaya di mana posisi wajah menghadap ke atas/langit."
+        },
+        {
+            q: "Gerakan kaki pada renang gaya dada mirip dengan gerakan kaki...",
+            options: ["Katak", "Lumba-lumba", "Anjing", "Bebek"],
+            correct: 0,
+            explanation: "Gaya dada sering disebut gaya katak karena gerakan kakinya menendang dan menutup seperti katak."
+        },
+        {
+            q: "Induk organisasi pencak silat di Indonesia adalah...",
+            options: ["IPSI", "PPS Betako", "Persinas", "Tapak Suci"],
+            correct: 0,
+            explanation: "IPSI: Ikatan Pencak Silat Indonesia."
+        },
+        {
+            q: "Unsur utama dalam pencak silat meliputi hal berikut, KECUALI...",
+            options: ["Olahraga", "Seni Budaya", "Bela Diri", "Perjudian"],
+            correct: 3,
+            explanation: "Pencak silat mengandung unsur olahraga, seni, bela diri, dan mental spiritual."
+        },
+        {
+            q: "Teknik pembelaan dengan cara mengadakan kontak langsung dengan serangan lawan disebut...",
+            options: ["Elakan", "Tangkisan", "Hindaran", "Pukulan"],
+            correct: 1,
+            explanation: "Tangkisan adalah teknik menahan atau mengalihkan serangan lawan dengan kontak langsung."
+        },
+
+        // MODUL 8 (Kesehatan)
+        {
+            q: "UKS adalah singkatan dari...",
+            options: ["Unit Kesehatan Sekolah", "Usaha Kesehatan Sekolah", "Upaya Keselamatan Siswa", "Unit Keselamatan Sekolah"],
+            correct: 1,
+            explanation: "Kepanjangan resmi UKS adalah Usaha Kesehatan Sekolah."
+        },
+        {
+            q: "Zat gizi yang berfungsi sebagai sumber energi utama bagi tubuh adalah...",
+            options: ["Protein", "Vitamin", "Karbohidrat", "Mineral"],
+            correct: 2,
+            explanation: "Karbohidrat adalah sumber energi utama tubuh."
+        },
+        {
+            q: "Penyakit yang disebabkan oleh nyamuk Aedes Aegypti adalah...",
+            options: ["Malaria", "Demam Berdarah (DBD)", "Tifus", "Cikungunya"],
+            correct: 1,
+            explanation: "Aedes Aegypti adalah vektor utama penyakit Demam Berdarah Dengue."
+        },
+        {
+            q: "Salah satu tujuan P3K adalah...",
+            options: ["Menyembuhkan penyakit", "Mencegah cedera bertambah parah", "Melakukan operasi kecil", "Memberi resep obat"],
+            correct: 1,
+            explanation: "P3K (Pertolongan Pertama) bertujuan menyelamatkan jiwa dan mencegah kondisi korban memburuk sebelum bantuan medis datang."
+        },
+        {
+            q: "Makanan 4 sehat 5 sempurna disempurnakan menjadi pedoman...",
+            options: ["Gizi Seimbang", "Diet Ketat", "Pola Makan Nabati", "Food Combining"],
+            correct: 0,
+            explanation: "Konsep modern yang dipakai saat ini adalah Pedoman Gizi Seimbang."
+        },
+
+        // MODUL 9 (Evaluasi)
+        {
+            q: "Tes yang dilakukan untuk mengukur kemampuan siswa dalam melakukan teknik gerakan disebut...",
+            options: ["Tes tertulis", "Tes keterampilan/Praktik", "Tes lisan", "Angket"],
+            correct: 1,
+            explanation: "Tes keterampilan digunakan untuk mengukur ranah psikomotor (gerak)."
+        },
+        {
+            q: "Evaluasi dalam Penjas bertujuan untuk...",
+            options: ["Mencari kesalahan siswa", "Mengetahui kemajuan belajar siswa", "Menghukum siswa yang tidak bisa", "Memilih atlet sekolah saja"],
+            correct: 1,
+            explanation: "Tujuan utama evaluasi adalah mengetahui tingkat pencapaian/kemajuan belajar siswa."
+        },
+        {
+            q: "Pengukuran denyut nadi biasanya digunakan untuk mengukur...",
+            options: ["Kekuatan otot", "Kelentukan", "Daya tahan kardiovaskuler", "Keseimbangan"],
+            correct: 2,
+            explanation: "Denyut nadi berkaitan langsung dengan kerja jantung dan paru (kardiovaskuler)."
+        },
+        {
+            q: "Ranah yang berkaitan dengan sikap, nilai, dan perilaku siswa disebut ranah...",
+            options: ["Kognitif", "Afektif", "Psikomotor", "Fisik"],
+            correct: 1,
+            explanation: "Ranah afektif berhubungan dengan emosi, sikap, dan nilai."
+        },
+        {
+            q: "Alat yang digunakan untuk mengukur kecepatan lari adalah...",
+            options: ["Meteran", "Stopwatch", "Timbangan", "Termometer"],
+            correct: 1,
+            explanation: "Stopwatch digunakan untuk mengukur waktu tempuh (kecepatan)."
+        }
+    ];
+
+    const essayData = [
+        {
+            q: "Jelaskan perbedaan antara Pendidikan Jasmani dan Olahraga Prestasi!",
+            a: "<strong>Pendidikan Jasmani (Penjas):</strong> Fokus pada proses pendidikan melalui aktivitas fisik. Tujuannya adalah perkembangan holistik anak (fisik, mental, sosial, emosional). Semua anak dilibatkan tanpa memandang bakat.<br><br><strong>Olahraga Prestasi:</strong> Fokus pada hasil atau kemenangan. Tujuannya adalah mencapai prestasi setinggi-tingginya. Hanya atlet berbakat yang dipilih dan dilatih secara khusus."
+        },
+        {
+            q: "Sebutkan dan jelaskan 3 ranah tujuan pendidikan dalam Penjas menurut Bloom!",
+            a: "1. <strong>Kognitif (Pengetahuan):</strong> Kemampuan berpikir, memahami aturan, strategi, dan konsep kesehatan.<br>2. <strong>Psikomotor (Keterampilan):</strong> Kemampuan melakukan gerak fisik, teknik olahraga, dan koordinasi tubuh.<br>3. <strong>Afektif (Sikap):</strong> Perkembangan karakter, sportivitas, kerjasama, disiplin, dan percaya diri."
+        },
+        {
+            q: "Jelaskan tahapan teknik lompat jauh dari awal sampai akhir!",
+            a: "1. <strong>Awalan:</strong> Lari secepat-cepatnya untuk mendapatkan momentum.<br>2. <strong>Tolakan (Take-off):</strong> Mengubah kecepatan horizontal menjadi vertikal dengan menumpu kuat pada papan tumpuan menggunakan satu kaki terkuat.<br>3. <strong>Melayang (Flight):</strong> Mempertahankan keseimbangan di udara (bisa gaya jongkok, menggantung, atau berjalan di udara).<br>4. <strong>Mendarat (Landing):</strong> Mendarat dengan dua kaki bersamaan, mengeper, dan berat badan dibawa ke depan agar tidak jatuh ke belakang."
+        },
+        {
+            q: "Apa yang dimaksud dengan UKS dan sebutkan 3 program pokok UKS (Trias UKS)!",
+            a: "<strong>UKS (Usaha Kesehatan Sekolah)</strong> adalah upaya membina dan mengembangkan kebiasaan hidup sehat yang dilakukan secara terpadu di sekolah.<br><br><strong>Trias UKS meliputi:</strong><br>1. Pendidikan Kesehatan (Health Education).<br>2. Pelayanan Kesehatan (Health Service).<br>3. Pembinaan Lingkungan Sekolah Sehat."
+        },
+        {
+            q: "Sebutkan komponen-komponen Kebugaran Jasmani (minimal 5)!",
+            a: "1. <strong>Kekuatan (Strength):</strong> Kemampuan otot menahan beban.<br>2. <strong>Daya Tahan (Endurance):</strong> Kemampuan melakukan aktivitas lama tanpa lelah berlebih.<br>3. <strong>Kecepatan (Speed):</strong> Kemampuan menempuh jarak dalam waktu singkat.<br>4. <strong>Kelentukan (Flexibility):</strong> Kemampuan sendi bergerak seluas-luasnya.<br>5. <strong>Kelincahan (Agility):</strong> Kemampuan mengubah arah dengan cepat.<br>6. <strong>Keseimbangan (Balance).</strong><br>7. <strong>Daya Ledak (Power).</strong>"
+        }
+    ];
+
+    // RENDER PILGAN
+    function renderMCQ() {
+        const container = document.getElementById('quiz-container');
+        let html = '';
+        mcqData.forEach((item, index) => {
+            html += `
+            <div class="card" id="card-${index}">
+                <span class="question-number">Soal ${index + 1}</span>
+                <div class="question-text">${item.q}</div>
+                <div class="options">
+                    ${item.options.map((opt, i) => `
+                        <div class="option-item">
+                            <input type="radio" name="q${index}" id="q${index}_opt${i}" value="${i}">
+                            <label class="option-label" for="q${index}_opt${i}">${opt}</label>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="explanation" id="expl-${index}">
+                    <strong>Jawaban Benar:</strong> ${item.options[item.correct]}<br><br>
+                    <strong>Penjelasan:</strong> ${item.explanation}
+                </div>
+            </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // RENDER ESSAY
+    function renderEssay() {
+        const container = document.getElementById('essay-container');
+        let html = '';
+        essayData.forEach((item, index) => {
+            html += `
+            <div class="card">
+                <span class="question-number">Pertanyaan Essay ${index + 1}</span>
+                <div class="question-text">${item.q}</div>
+                <div class="essay-answer">
+                    <strong>Jawaban/Penjelasan:</strong><br>
+                    ${item.a}
+                </div>
+            </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // LOGIKA SUBMIT
+    function submitQuiz() {
+        let score = 0;
+        let answered = 0;
+
+        mcqData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const explanation = document.getElementById(`expl-${index}`);
+            const labels = document.querySelectorAll(`input[name="q${index}"] + label`);
+            
+            // Reset styles
+            labels.forEach(l => {
+                l.classList.remove('correct-answer-label', 'wrong-answer-label');
+            });
+
+            // Show explanation
+            explanation.style.display = "block";
+
+            // Highlight correct answer
+            const correctLabel = document.querySelector(`label[for="q${index}_opt${item.correct}"]`);
+            correctLabel.classList.add('correct-answer-label');
+
+            if (selected) {
+                answered++;
+                if (parseInt(selected.value) === item.correct) {
+                    score++;
+                } else {
+                    // Highlight wrong selected answer
+                    const wrongLabel = document.querySelector(`label[for="${selected.id}"]`);
+                    wrongLabel.classList.add('wrong-answer-label');
+                }
+            }
+        });
+
+        // Calculate Score (Scale 100)
+        const finalScore = Math.round((score / mcqData.length) * 100);
+        
+        // Show Score Area
+        document.getElementById('score-area').style.display = 'block';
+        document.getElementById('final-score').innerText = finalScore;
+        
+        // Scroll to top
+        window.scrollTo(0, 0);
+    }
+
+    // TAB SWITCHER
+    function switchTab(tabName) {
+        document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // INIT
+    renderMCQ();
+    renderEssay();
+
+</script>
+
+</body>
+</html>
